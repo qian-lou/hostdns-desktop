@@ -23,7 +23,7 @@ clap = { version = "4", features = ["derive", "env"] }
 compact_str = "0.8"
 dirs = "6"
 futures-util = "0.3"
-hickory-proto = "0.24.4"
+hickory-proto = "0.26.4"
 if-addrs = "0.13"
 libc = "0.2"
 rand = "0.8"
