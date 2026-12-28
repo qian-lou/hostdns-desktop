@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bgGrad" x1="140" y1="100" x2="884" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2A2925" />
+      <stop offset="50%" stop-color="#1E1D1B" />
+      <stop offset="100%" stop-color="#141412" />
+    </linearGradient>
+    <radialGradient id="nodeGlow" cx="668" cy="342" r="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#85AC56" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#85AC56" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="rimGrad" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDF7" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#FFFDF7" stop-opacity="0.03" />
+    </linearGradient>
+    <!-- Use userSpaceOnUse so the gradient flows seamlessly across the entire glyph -->
+    <!-- 使用 userSpaceOnUse 让渐变在整个字形上平滑过渡，避免矩形重叠处出现接缝 -->
+    <linearGradient id="glyphGrad" x1="512" y1="286" x2="512" y2="738" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF8F1" />
+      <stop offset="100%" stop-color="#E4E0D4" />
+    </linearGradient>
+    <linearGradient id="nodeGrad" x1="628" y1="302" x2="708" y2="382" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9AC367" />
+      <stop offset="100%" stop-color="#63843B" />
+    </linearGradient>
+    <filter id="dockShadow" x="-12%" y="-10%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.30" />
+    </filter>
+    <clipPath id="squircleClip">
+      <rect x="100" y="100" width="824" height="824" rx="186" />
+    </clipPath>
+  </defs>
+
+  <!-- Base rounded square with Apple HIG Dock margins / 符合 Apple HIG 边距的圆角底板 -->
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bgGrad)" filter="url(#dockShadow)" />
+
+  <!-- Subtle olive radial glow around DNS node / 右上角 DNS 节点柔和微光 -->
+  <g clip-path="url(#squircleClip)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#nodeGlow)" />
+  </g>
+
+  <!-- Top rim highlight / 顶部内描边微高光 -->
+  <rect x="103" y="103" width="818" height="818" rx="183" fill="none" stroke="url(#rimGrad)" stroke-width="6" />
+
+  <!-- Unified geometric HostDNS "H" glyph / 统一轮廓的几何化 H 品牌字形 -->
+  <path
+    fill="url(#glyphGrad)"
+    d="M338 286 H374 A34 34 0 0 1 408 320 V462 H652 A68 68 0 0 1 720 530 V704 A34 34 0 0 1 686 738 H650 A34 34 0 0 1 616 704 V582 A24 24 0 0 0 592 558 H408 V704 A34 34 0 0 1 374 738 H338 A34 34 0 0 1 304 704 V320 A34 34 0 0 1 338 286 Z"
+  />
+
+  <!-- Active DNS indicator node / 右上角橄榄绿 DNS 节点圆点 -->
+  <circle cx="668" cy="342" r="56" fill="url(#nodeGrad)" />
+  <circle cx="668" cy="342" r="54.5" fill="none" stroke="#FFFDF7" stroke-opacity="0.18" stroke-width="3" />
+</svg>

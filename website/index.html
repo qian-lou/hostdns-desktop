@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        document.querySelector('meta[name="color-scheme"]').content =
+          localStorage.getItem("color-scheme") ?? "light dark";
+      } catch {}
+    </script>
+    <title>HostDNS — 桌面端本地 DNS 与 Hosts 管理工具</title>
+    <meta
+      name="description"
+      content="HostDNS 是一款轻量级桌面端本地 DNS 与 Hosts 管理工具，基于 Rust、Tokio、Tauri v2 与 React 19 构建。一次切换环境，电脑与手机同步生效。"
+    />
+    <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#181817" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="https://qian-lou.github.io/hostdns-desktop/" />
+    <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+
+    <!-- Open Graph / Twitter Card -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HostDNS" />
+    <meta property="og:title" content="HostDNS — Switch once. Every device follows." />
+    <meta
+      property="og:description"
+      content="Desktop local DNS & Hosts manager with wildcard domains, CNAME, mobile QR check, and real-time query logs. Built with Rust + Tauri v2 + React 19."
+    />
+    <meta property="og:url" content="https://qian-lou.github.io/hostdns-desktop/" />
+    <meta property="og:image" content="https://qian-lou.github.io/hostdns-desktop/assets/og-card.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="HostDNS — Switch once. Every device follows." />
+    <meta
+      name="twitter:description"
+      content="Lightweight desktop local DNS & Hosts manager built with Rust, Tauri v2, and React 19."
+    />
+    <meta name="twitter:image" content="https://qian-lou.github.io/hostdns-desktop/assets/og-card.svg" />
+
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="skip">跳转到主要内容</a>
+
+    <!-- Site Header with Responsive Single-Tree Navigation -->
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a class="site-logo" href="./" aria-label="HostDNS Home">
+          <img src="./assets/logo.svg" alt="" width="24" height="24" />
+          <span>HostDNS</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <button
+            class="menu-button"
+            type="button"
+            popovertarget="site-menu"
+            popovertargetaction="toggle"
+            aria-controls="site-menu"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span data-i18n="nav.menu">菜单</span>
+          </button>
+
+          <ul id="site-menu" class="site-menu" popover="auto">
+            <li><a href="#preview" data-i18n="nav.preview">实景体验</a></li>
+            <li><a href="#features" data-i18n="nav.features">核心能力</a></li>
+            <li><a href="#architecture" data-i18n="nav.architecture">架构安全</a></li>
+            <li><a href="#team" data-i18n="nav.team">团队订阅</a></li>
+            <li><a href="#quickstart" data-i18n="nav.quickstart">快速上手</a></li>
+            <li><a href="#faq" data-i18n="nav.faq">FAQ</a></li>
+            <li>
+              <a
+                class="nav-ext"
+                href="https://github.com/qian-lou/hostdns-desktop"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>GitHub</span>
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M7 17 17 7M9 7h8v8"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            class="control-btn lang-toggle"
+            id="lang-toggle"
+            type="button"
+            aria-label="Switch language to English"
+          >
+            <span data-i18n="nav.langToggle">EN</span>
+          </button>
+
+          <button class="control-btn theme-toggle" id="theme-toggle" type="button">
+            <span class="theme-option theme-to-dark">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8Z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span class="visually-hidden" data-i18n="nav.toDark">切换为深色主题</span>
+            </span>
+            <span class="theme-option theme-to-light">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8" />
+                <path
+                  d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="visually-hidden" data-i18n="nav.toLight">切换为浅色主题</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Hero Section -->
+      <section class="hero section-wrap">
+        <div class="hero-badge">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span data-i18n="hero.badge">开源 · Rust + Tauri v2 + React 19 · MIT 协议</span>
+        </div>
+
+        <h1 class="hero-title" data-i18n="hero.title">
+          一次切换，<br class="title-break" />电脑与手机同步生效
+        </h1>
+
+        <p class="hero-subtitle" data-i18n="hero.subtitle">
+          轻量级桌面端本地 DNS 与 Hosts 管理工具。无需 VPN 隧道或抓包证书，把设备 Wi-Fi DNS 指向本机，即可秒级切换泛域名、CNAME 与按设备隔离的测试环境。
+        </p>
+
+        <div class="hero-cta">
+          <a
+            class="btn btn-primary"
+            id="download-cta"
+            href="https://github.com/qian-lou/hostdns-desktop/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span id="download-label" data-i18n="hero.download">下载安装包</span>
+          </a>
+          <a
+            class="btn btn-secondary"
+            href="https://github.com/qian-lou/hostdns-desktop"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 2.4a9.6 9.6 0 0 0-3.04 18.71c.48.09.66-.21.66-.46v-1.62c-2.67.58-3.23-1.29-3.23-1.29-.44-1.11-1.06-1.4-1.06-1.4-.87-.59.07-.58.07-.58.96.07 1.47.99 1.47.99.85 1.46 2.24 1.04 2.79.79.09-.62.33-1.04.6-1.28-2.13-.24-4.37-1.07-4.37-4.74 0-1.05.38-1.91.99-2.58-.1-.24-.43-1.22.09-2.54 0 0 .81-.26 2.64.99a9.18 9.18 0 0 1 4.82 0c1.83-1.25 2.64-.99 2.64-.99.52 1.32.19 2.3.09 2.54.62.67.99 1.53.99 2.58 0 3.68-2.25 4.49-4.38 4.73.34.3.65.88.65 1.77v2.63c0 .25.18.55.66.46A9.6 9.6 0 0 0 12 2.4Z"
+                fill="currentColor"
+              />
+            </svg>
+            <span data-i18n="hero.github">查看 GitHub 源码</span>
+          </a>
+        </div>
+
+        <div class="clone-bar" role="group" aria-label="Clone command">
+          <code id="clone-cmd">git clone https://github.com/qian-lou/hostdns-desktop.git</code>
+          <button
+            class="copy-btn"
+            type="button"
+            data-copy-target="clone-cmd"
+            data-i18n="common.copy"
+          >
+            复制
+          </button>
+        </div>
+
+        <dl class="metrics-strip">
+          <div class="metric-item">
+            <dt data-i18n="metrics.bundleLabel">桌面端外壳</dt>
+            <dd>~5 MB <span data-i18n="metrics.bundleSub">Tauri v2</span></dd>
+          </div>
+          <div class="metric-item">
+            <dt data-i18n="metrics.lookupLabel">无锁匹配复杂度</dt>
+            <dd>O(L) <span data-i18n="metrics.lookupSub">ArcSwap + Trie</span></dd>
+          </div>
+          <div class="metric-item">
+            <dt data-i18n="metrics.ttlLabel">默认规则 TTL</dt>
+            <dd>1s <span data-i18n="metrics.ttlSub">0–60s 可调</span></dd>
+          </div>
+          <div class="metric-item">
+            <dt data-i18n="metrics.logLabel">日志环形缓冲</dt>
+            <dd>10,000 <span data-i18n="metrics.logSub">50ms 微批流</span></dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Interactive Desktop Simulator -->
+      <section class="section-wrap preview-section" id="preview" aria-labelledby="preview-heading">
+        <div class="section-head">
+          <h2 id="preview-heading" data-i18n="preview.title">交互式桌面端实景预览</h2>
+          <p data-i18n="preview.subtitle">
+            点击左侧互斥环境或叠加通用规则，实时查看语法高亮、行内冲突提示、手机连接状态与解析日志。
+          </p>
+        </div>
+
+        <div class="app-window" role="region" aria-label="HostDNS Interactive Simulator">
+          <!-- Window Chrome -->
+          <div class="app-topbar">
+            <div class="window-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="app-brand-inline">
+              <img src="./assets/logo.svg" alt="" width="16" height="16" />
+              <span>HostDNS</span>
+            </div>
+            <div class="app-status-group">
+              <span class="pill pill-running">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span data-i18n="sim.running">53 端口运行中</span>
+              </span>
+              <span class="pill pill-mono">192.168.1.42</span>
+              <span class="pill" id="sim-device-pill">2 <span data-i18n="sim.devices">台设备</span></span>
+            </div>
+          </div>
+
+          <div class="app-shell">
+            <!-- Left Sidebar -->
+            <aside class="app-sidebar" aria-label="Environments and rule groups">
+              <div class="sidebar-group">
+                <p class="sidebar-label" data-i18n="sim.envSection">环境切换（互斥）</p>
+                <div class="env-list" role="radiogroup" aria-labelledby="sim-env-label">
+                  <span id="sim-env-label" class="visually-hidden" data-i18n="sim.envSection">环境切换（互斥）</span>
+                  <button class="env-item is-active" type="button" role="radio" aria-checked="true" data-env="dev">
+                    <span class="radio-dot" aria-hidden="true"></span>
+                    <span class="env-name" data-i18n="sim.envDev">开发环境</span>
+                    <span class="env-count">4</span>
+                  </button>
+                  <button class="env-item" type="button" role="radio" aria-checked="false" data-env="staging">
+                    <span class="radio-dot" aria-hidden="true"></span>
+                    <span class="env-name" data-i18n="sim.envStaging">测试环境</span>
+                    <span class="env-count">4</span>
+                  </button>
+                  <button class="env-item" type="button" role="radio" aria-checked="false" data-env="pre">
+                    <span class="radio-dot" aria-hidden="true"></span>
+                    <span class="env-name" data-i18n="sim.envPre">预发环境</span>
+                    <span class="env-count">3</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="sidebar-divider"></div>
+
+              <div class="sidebar-group">
+                <p class="sidebar-label" data-i18n="sim.generalSection">通用规则（叠加）</p>
+                <label class="switch-row">
+                  <span data-i18n="sim.generalShared">基础网关</span>
+                  <input type="checkbox" class="sim-switch" id="toggle-shared" checked />
+                </label>
+                <label class="switch-row">
+                  <span data-i18n="sim.generalDebug">本机联调</span>
+                  <input type="checkbox" class="sim-switch" id="toggle-local" />
+                </label>
+              </div>
+
+              <div class="sidebar-divider"></div>
+
+              <div class="phone-preview-card">
+                <div class="phone-preview-head">
+                  <span class="phone-dot" aria-hidden="true"></span>
+                  <span>check.hostdns.internal</span>
+                </div>
+                <p class="phone-preview-status" id="sim-phone-status">
+                  已连接 · iPhone 16 → 开发环境
+                </p>
+                <p class="phone-preview-note" id="sim-phone-note">
+                  127.0.0.1 自动映射为 192.168.1.42
+                </p>
+              </div>
+            </aside>
+
+            <!-- Main Workspace: Editor + Logs -->
+            <div class="app-main">
+              <div class="editor-header">
+                <span class="editor-tab" id="sim-editor-title">开发环境 · hosts</span>
+                <span class="editor-meta" id="sim-editor-meta">ArcSwap 快照已热更新</span>
+              </div>
+
+              <div class="code-editor" id="sim-editor" aria-live="polite"></div>
+
+              <div class="log-panel">
+                <div class="log-toolbar">
+                  <div class="log-filters" role="group" aria-label="Filter DNS logs">
+                    <button class="filter-chip is-selected" type="button" data-filter="all" data-i18n="sim.filterAll">全部</button>
+                    <button class="filter-chip" type="button" data-filter="rule" data-i18n="sim.filterRule">规则</button>
+                    <button class="filter-chip" type="button" data-filter="upstream" data-i18n="sim.filterUpstream">转发</button>
+                    <button class="filter-chip" type="button" data-filter="blocked" data-i18n="sim.filterBlocked">拦截</button>
+                  </div>
+                  <div class="log-controls">
+                    <span class="log-metrics" id="sim-metrics">Hit 78% · 12 QPS</span>
+                    <button class="log-pause-btn" id="sim-pause-btn" type="button">
+                      暂停
+                    </button>
+                  </div>
+                </div>
+                <div class="log-table-head" aria-hidden="true">
+                  <span data-i18n="sim.colTime">时间</span>
+                  <span data-i18n="sim.colDevice">来源设备</span>
+                  <span data-i18n="sim.colDomain">请求域名</span>
+                  <span data-i18n="sim.colType">状态</span>
+                  <span data-i18n="sim.colResult">结果 / 目标</span>
+                  <span data-i18n="sim.colCost">耗时</span>
+                </div>
+                <ul class="log-rows" id="sim-logs"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Comparison Matrix -->
+      <section class="section-wrap" aria-labelledby="compare-heading">
+        <div class="section-head">
+          <h2 id="compare-heading" data-i18n="compare.title">为什么团队选择 HostDNS？</h2>
+          <p data-i18n="compare.subtitle">告别手机端繁琐抓包代理与改 Hosts 不生效的排查黑洞。</p>
+        </div>
+
+        <div class="table-scroll">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="compare.colFeature">能力维度</th>
+                <th scope="col" class="col-hostdns">HostDNS</th>
+                <th scope="col" data-i18n="compare.colHosts">系统 Hosts / SwitchHosts</th>
+                <th scope="col" data-i18n="compare.colProxy">抓包代理 / 本地 VPN</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" data-i18n="compare.r1">手机端零 App 接入 (iOS / Android)</th>
+                <td class="col-hostdns is-yes" data-i18n="compare.r1a">支持 · 仅改 Wi-Fi DNS</td>
+                <td data-i18n="compare.r1b">不支持</td>
+                <td data-i18n="compare.r1c">需安装证书 / VPN App</td>
+              </tr>
+              <tr>
+                <th scope="row" data-i18n="compare.r2">泛域名匹配 (*.dev.example.com)</th>
+                <td class="col-hostdns is-yes" data-i18n="compare.r2a">支持 · 逆序 Trie 最长后缀</td>
+                <td data-i18n="compare.r2b">不支持</td>
+                <td data-i18n="compare.r2c">部分支持</td>
+              </tr>
+              <tr>
+                <th scope="row" data-i18n="compare.r3">CNAME 与 HTTPS(65)/SVCB(64) 矩阵</th>
+                <td class="col-hostdns is-yes" data-i18n="compare.r3a">完整支持 · 防止 QUIC 绕过</td>
+                <td data-i18n="compare.r3b">不支持</td>
+                <td data-i18n="compare.r3c">部分支持</td>
+              </tr>
+              <tr>
+                <th scope="row" data-i18n="compare.r4">按设备 IP 隔离测试环境</th>
+                <td class="col-hostdns is-yes" data-i18n="compare.r4a">支持 · 多手机并行测试</td>
+                <td data-i18n="compare.r4b">不支持</td>
+                <td data-i18n="compare.r4c">配置复杂</td>
+              </tr>
+              <tr>
+                <th scope="row" data-i18n="compare.r5">与公司 VPN / 代理软件共存</th>
+                <td class="col-hostdns is-yes" data-i18n="compare.r5a">良好 · 仅绑定选定网卡</td>
+                <td data-i18n="compare.r5b">支持</td>
+                <td data-i18n="compare.r5c">易发生通道抢占</td>
+              </tr>
+              <tr>
+                <th scope="row" data-i18n="compare.r6">实时解析日志 / QPS / 命中率</th>
+                <td class="col-hostdns is-yes" data-i18n="compare.r6a">内置 · 虚拟列表零卡顿</td>
+                <td data-i18n="compare.r6b">不支持</td>
+                <td data-i18n="compare.r6c">体积与开销较大</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Features Bento Grid -->
+      <section class="section-wrap" id="features" aria-labelledby="features-heading">
+        <div class="section-head">
+          <h2 id="features-heading" data-i18n="features.title">为现代研发与测试团队打造</h2>
+          <p data-i18n="features.subtitle">从底层 DNS 协议细节到团队协作分发，每一处设计都围绕真实内网与多端联调场景。</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-wide">
+            <div class="card-kicker" data-i18n="features.f1k">规则引擎</div>
+            <h3 data-i18n="features.f1t">泛域名、CNAME 与精确优先</h3>
+            <p data-i18n="features.f1d">
+              兼容标准 hosts 语法，支持 IPv4/IPv6 双栈、泛域名 (*.example.com) 与精确域名 CNAME。精确匹配始终优先于泛域名，编辑器实时标出被覆盖规则与语法错误行，保存时按行容错热重载。
+            </p>
+            <div class="chip-row">
+              <span class="mini-chip">ArcSwap</span>
+              <span class="mini-chip">TTL = 1s</span>
+              <span class="mini-chip">HTTPS(65) / SVCB(64) NODATA</span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="card-kicker" data-i18n="features.f2k">手机直连</div>
+            <h3 data-i18n="features.f2t">扫码诊断 check.hostdns.internal</h3>
+            <p data-i18n="features.f2d">
+              内置轻量 HTTP 诊断服务，避开 .local mDNS 组播劫持。桌面端实时显示手机进行到哪一步，并自动识别 iCloud 专用代理、Android 私人 DNS 或浏览器 DoH 绕过。
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <div class="card-kicker" data-i18n="features.f3k">多机并行</div>
+            <h3 data-i18n="features.f3t">按设备 IP 绑定不同环境</h3>
+            <p data-i18n="features.f3d">
+              A 手机测开发环境，B 手机同时测预发环境，互不干扰。规则中的 127.0.0.1 与 ::1 会在其他设备查询时自动映射为这台电脑的局域网地址。
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <div class="card-kicker" data-i18n="features.f4k">企业内网</div>
+            <h3 data-i18n="features.f4t">Split DNS 与防内网泄露</h3>
+            <p data-i18n="features.f4d">
+              自动快照原始 DHCP DNS，未命中规则优先发往公司 DNS。单段主机名、internal / local / lan / corp 及私有反向 PTR 永远不会发往公共备用 DNS。
+            </p>
+          </article>
+
+          <article class="bento-card bento-wide">
+            <div class="card-kicker" data-i18n="features.f5k">权限与稳定性</div>
+            <h3 data-i18n="features.f5t">受保护的 53 端口服务与异常自动回滚</h3>
+            <p data-i18n="features.f5d">
+              只需输入一次密码即可安装受保护的后台服务（macOS / Linux / Windows），退出界面后依然稳定服务手机请求；全局系统 DNS 接管会在停止、退出或心跳中断时自动恢复原始配置。
+            </p>
+            <div class="chip-row">
+              <span class="mini-chip">UDS 0600 + SO_PEERCRED</span>
+              <span class="mini-chip">Win SID ACL</span>
+              <span class="mini-chip">DHCP Snapshot</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Architecture & Security Deep Dive -->
+      <section class="section-wrap" id="architecture" aria-labelledby="arch-heading">
+        <div class="section-head">
+          <h2 id="arch-heading" data-i18n="arch.title">双进程权限隔离与纵深防御</h2>
+          <p data-i18n="arch.subtitle">桌面端界面始终以普通用户权限运行，仅将最小化的 Rust 核心服务置于受保护路径监听 53 端口。</p>
+        </div>
+
+        <div class="arch-layout">
+          <div class="arch-diagram-card">
+            <svg class="arch-svg" viewBox="0 0 720 300" role="img" aria-label="HostDNS dual-process architecture diagram">
+              <!-- Nodes -->
+              <rect x="20" y="34" width="150" height="84" rx="12" class="svg-surface" />
+              <text x="95" y="68" text-anchor="middle" class="svg-title">Mobile / LAN</text>
+              <text x="95" y="90" text-anchor="middle" class="svg-sub">Wi-Fi DNS → :53</text>
+              <text x="95" y="106" text-anchor="middle" class="svg-muted">QR Check :5380</text>
+
+              <rect x="20" y="176" width="150" height="84" rx="12" class="svg-surface" />
+              <text x="95" y="210" text-anchor="middle" class="svg-title">Local Host</text>
+              <text x="95" y="232" text-anchor="middle" class="svg-sub">/etc/resolver</text>
+              <text x="95" y="248" text-anchor="middle" class="svg-muted">or System DNS</text>
+
+              <!-- Core Daemon -->
+              <rect x="236" y="24" width="248" height="252" rx="16" class="svg-core" />
+              <text x="360" y="54" text-anchor="middle" class="svg-core-title">hostdns-core (Rust / Tokio)</text>
+              <text x="360" y="72" text-anchor="middle" class="svg-muted">Privileged Minimal Daemon</text>
+
+              <rect x="256" y="90" width="208" height="44" rx="8" class="svg-inner" />
+              <text x="360" y="110" text-anchor="middle" class="svg-inner-text">LAN + 127.0.0.1 :53</text>
+              <text x="360" y="125" text-anchor="middle" class="svg-muted">RFC 1918 ACL · 200 QPS</text>
+
+              <rect x="256" y="148" width="208" height="44" rx="8" class="svg-inner" />
+              <text x="360" y="168" text-anchor="middle" class="svg-inner-text">ArcSwap&lt;RuleSnapshot&gt;</text>
+              <text x="360" y="183" text-anchor="middle" class="svg-muted">HashMap + Radix Trie · O(L)</text>
+
+              <rect x="256" y="206" width="208" height="44" rx="8" class="svg-inner" />
+              <text x="360" y="226" text-anchor="middle" class="svg-inner-text">Split DNS &amp; Diagnostics</text>
+              <text x="360" y="241" text-anchor="middle" class="svg-muted">Loop Guard · Ring(10,000)</text>
+
+              <!-- Unprivileged GUI -->
+              <rect x="550" y="58" width="150" height="106" rx="12" class="svg-surface" />
+              <text x="625" y="92" text-anchor="middle" class="svg-title">Desktop GUI</text>
+              <text x="625" y="114" text-anchor="middle" class="svg-sub">Tauri v2 + React 19</text>
+              <text x="625" y="132" text-anchor="middle" class="svg-muted">Standard User</text>
+              <text x="625" y="148" text-anchor="middle" class="svg-accent">Zero UAC Loop</text>
+
+              <!-- Upstream -->
+              <rect x="550" y="192" width="150" height="72" rx="12" class="svg-surface" />
+              <text x="625" y="222" text-anchor="middle" class="svg-title">Upstream DNS</text>
+              <text x="625" y="244" text-anchor="middle" class="svg-sub">Corp → Fallback</text>
+
+              <!-- Connectors -->
+              <g class="svg-line">
+                <line x1="170" y1="76" x2="236" y2="112" />
+                <line x1="170" y1="218" x2="236" y2="170" />
+                <line x1="484" y1="112" x2="550" y2="112" />
+                <line x1="484" y1="228" x2="550" y2="228" />
+              </g>
+              <text x="517" y="102" text-anchor="middle" class="svg-label">IPC</text>
+              <text x="517" y="128" text-anchor="middle" class="svg-muted">0600</text>
+            </svg>
+          </div>
+
+          <div class="guard-grid">
+            <div class="guard-card">
+              <h3 data-i18n="arch.g1t">来源 IP ACL 护栏</h3>
+              <p data-i18n="arch.g1d">默认仅放行回环与 RFC 1918 私有网段，杜绝开放解析器（Open Resolver）滥用。</p>
+            </div>
+            <div class="guard-card">
+              <h3 data-i18n="arch.g2t">令牌桶限流与熔断</h3>
+              <p data-i18n="arch.g2d">单来源 IP 默认 200 QPS 限流，上游请求 2s 超时与并发 Semaphore 保护，防止弱网 OOM。</p>
+            </div>
+            <div class="guard-card">
+              <h3 data-i18n="arch.g3t">精准绑口与防环路</h3>
+              <p data-i18n="arch.g3d">禁止盲绑 0.0.0.0:53；强制将 127.0.0.0/8、::1 及本机全部网卡 IP 加入上游黑名单。</p>
+            </div>
+            <div class="guard-card">
+              <h3 data-i18n="arch.g4t">非阻塞观测链路</h3>
+              <p data-i18n="arch.g4d">热路径仅做 try_send 写入有界 4,096 MPSC，托盘隐藏时暂停推送，永不拖慢 DNS 解析。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Team Subscription Section -->
+      <section class="section-wrap" id="team" aria-labelledby="team-heading">
+        <div class="section-head">
+          <h2 id="team-heading" data-i18n="team.title">团队 #! 订阅与安全 Diff 确认</h2>
+          <p data-i18n="team.subtitle">
+            仅支持 HTTPS。通过一份标准文本下发整套环境、内网域名守卫与条件转发规则，变更前必须人工确认。
+          </p>
+        </div>
+
+        <div class="team-grid">
+          <div class="code-card">
+            <div class="code-card-head">
+              <span>team-dns.hosts</span>
+              <button
+                class="copy-btn"
+                type="button"
+                data-copy-target="team-snippet"
+                data-i18n="common.copy"
+              >
+                复制
+              </button>
+            </div>
+            <pre><code id="team-snippet"><span class="tok-comment"># Shared rules across every environment</span>
+<span class="tok-ip">10.0.0.9</span> sso.example.com
+
+<span class="tok-dir">#! internal</span> example.com
+<span class="tok-dir">#! forward</span> example.com <span class="tok-ip">10.0.0.2</span> <span class="tok-ip">10.0.0.3</span>
+
+<span class="tok-dir">#! environment</span> Development
+<span class="tok-ip">10.0.1.1</span> api.example.com
+<span class="tok-ip">10.0.1.2</span> <span class="tok-wc">*.dev.example.com</span>
+
+<span class="tok-dir">#! environment</span> Staging
+<span class="tok-ip">10.0.2.1</span> api.example.com
+
+<span class="tok-dir">#! general</span>
+<span class="tok-ip">10.0.0.8</span> metrics.example.com</code></pre>
+          </div>
+
+          <div class="directive-card">
+            <table class="directive-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="team.colDir">指令</th>
+                  <th scope="col" data-i18n="team.colDesc">作用说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>#! environment &lt;name&gt;</code></td>
+                  <td data-i18n="team.d1">声明后续规则所属环境，最多支持 64 个环境。</td>
+                </tr>
+                <tr>
+                  <td><code>#! general</code></td>
+                  <td data-i18n="team.d2">恢复为所有环境共享的通用规则区。</td>
+                </tr>
+                <tr>
+                  <td><code>#! internal &lt;domain…&gt;</code></td>
+                  <td data-i18n="team.d3">禁止这些域名降级发往公共备用 DNS。</td>
+                </tr>
+                <tr>
+                  <td><code>#! forward &lt;domain&gt; &lt;dns…&gt;</code></td>
+                  <td data-i18n="team.d4">指定该域名及其子域名使用的上游 DNS。</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="precedence-note" data-i18n="team.precedence">
+              优先级：个人环境 → 个人通用规则 → 团队下发环境 → 订阅共享规则；精确域名始终高于泛域名。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Start -->
+      <section class="section-wrap" id="quickstart" aria-labelledby="qs-heading">
+        <div class="section-head">
+          <h2 id="qs-heading" data-i18n="qs.title">三步快速上手</h2>
+          <p data-i18n="qs.subtitle">从安装到手机联调生效，通常不超过两分钟。</p>
+        </div>
+
+        <ol class="steps-grid">
+          <li class="step-card">
+            <span class="step-num">01</span>
+            <h3 data-i18n="qs.s1t">安装并启用 53 端口服务</h3>
+            <p data-i18n="qs.s1d">
+              下载安装包（macOS / Windows）或在「设置 → 通用」中点击安装系统服务，输入一次密码即可开机自启并监听 53 端口。
+            </p>
+          </li>
+          <li class="step-card">
+            <span class="step-num">02</span>
+            <h3 data-i18n="qs.s2t">编写规则与泛域名</h3>
+            <p data-i18n="qs.s2d">
+              支持导入系统 hosts 或 SwitchHosts 文件。新建开发/测试环境，使用 *.dev.example.com 或 CNAME 一键覆盖整组服务。
+            </p>
+          </li>
+          <li class="step-card">
+            <span class="step-num">03</span>
+            <h3 data-i18n="qs.s3t">手机扫码验证接入</h3>
+            <p data-i18n="qs.s3d">
+              点击「连接手机」扫码访问检查页，将手机 Wi-Fi DNS 改为页面提示的局域网 IP，两侧状态实时变为「连接成功」。
+            </p>
+          </li>
+        </ol>
+
+        <div class="code-card build-card">
+          <div class="code-card-head">
+            <span data-i18n="qs.buildTitle">从源码本地构建（Rust stable · Node.js 22 · pnpm 10）</span>
+            <button
+              class="copy-btn"
+              type="button"
+              data-copy-target="build-snippet"
+              data-i18n="common.copy"
+            >
+              复制
+            </button>
+          </div>
+          <pre><code id="build-snippet">pnpm install
+pnpm tauri:dev
+# Run core tests / 运行核心测试
+cargo test --locked -p hostdns-common -p hostdns-core</code></pre>
+        </div>
+      </section>
+
+      <!-- Accessible FAQ Accordion (No headings inside <summary>) -->
+      <section class="section-wrap faq-section" id="faq" aria-labelledby="faq-heading">
+        <div class="section-head">
+          <h2 id="faq-heading" data-i18n="faq.title">常见问题</h2>
+          <p data-i18n="faq.subtitle">涵盖 53 端口权限、移动端排查、企业内网与开源许可。</p>
+        </div>
+
+        <div class="faq-accordion">
+          <details>
+            <summary data-i18n="faq.q1">为什么手机必须使用 53 端口？不安装系统服务可以吗？</summary>
+            <div class="faq-body">
+              <p data-i18n="faq.a1">
+                iOS 与 Android 的系统 Wi-Fi DNS 设置仅支持标准 53 端口，监听该端口需要管理员权限。如果仅在本机使用，可以不安装系统服务，在设置中改用高位端口（如 15353），核心将随界面启停。
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary data-i18n="faq.q2">切换环境后，手机 App 还在请求旧 IP 怎么办？</summary>
+            <div class="faq-body">
+              <p data-i18n="faq.a2">
+                HostDNS 默认返回 TTL = 1 秒以消除 DNS 缓存黑洞，但部分 App 会复用 HTTP/2 或 HTTP/3 (QUIC) 长连接。断开 Wi-Fi 重连，或强制关闭并重新打开 App 即可立即生效。
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary data-i18n="faq.q3">iPhone / Android 改完 Wi-Fi DNS 后没有效果？</summary>
+            <div class="faq-body">
+              <p data-i18n="faq.a3">
+                Android 请关闭「设置 → 网络和互联网 → 私人 DNS」；iPhone 请关闭 Wi-Fi 代理与 iCloud「专用代理」；Chrome/Edge/Firefox 请关闭「安全 DNS (DoH)」。扫码诊断页也会自动提示绕过原因。
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary data-i18n="faq.q4">开启「全部域名接管」后应用意外退出会导致断网吗？</summary>
+            <div class="faq-body">
+              <p data-i18n="faq.a4">
+                不会。接管前会自动持久化原始 DHCP/静态 DNS 快照，停止服务、正常退出或心跳超时都会触发自动恢复，同时在设置页提供一键「重置系统 DNS」兜底。
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary data-i18n="faq.q5">公司内网域名会被发送到公共 DNS 吗？</summary>
+            <div class="faq-body">
+              <p data-i18n="faq.a5">
+                不会。单段主机名、internal / local / lan / corp 等常见内网后缀、私有地址反向 PTR 查询以及你通过 #! internal 或设置页指定的内网域名，均禁止降级到公共备用 DNS。
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary data-i18n="faq.q6">项目如何开源授权？下载的安装包未签名怎么办？</summary>
+            <div class="faq-body">
+              <p data-i18n="faq.a6">
+                HostDNS 基于 MIT 协议开源，可自由用于个人与企业内部环境。若某个 GitHub Release 尚未配置苹果或 Windows 代码签名密钥，请核对 SHA256SUMS.txt 后再放行，或从源码自行构建。
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="section-wrap footer-inner">
+        <div class="footer-brand">
+          <a class="site-logo" href="./">
+            <img src="./assets/logo.svg" alt="" width="22" height="22" />
+            <span>HostDNS</span>
+          </a>
+          <p data-i18n="footer.tagline">
+            桌面端本地 DNS 与 Hosts 管理工具 · MIT 开源协议
+          </p>
+        </div>
+
+        <nav class="footer-links" aria-label="Footer">
+          <div>
+            <h3 data-i18n="footer.docs">文档</h3>
+            <ul>
+              <li><a href="https://github.com/qian-lou/hostdns-desktop/blob/main/README.md" target="_blank" rel="noopener noreferrer">README (EN)</a></li>
+              <li><a href="https://github.com/qian-lou/hostdns-desktop/blob/main/README.zh-CN.md" target="_blank" rel="noopener noreferrer">README (中文)</a></li>
+              <li><a href="https://github.com/qian-lou/hostdns-desktop/blob/main/docs/architecture.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.arch">技术架构</a></li>
+              <li><a href="https://github.com/qian-lou/hostdns-desktop/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.changelog">变更日志</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 data-i18n="footer.community">社区与安全</h3>
+            <ul>
+              <li><a href="https://github.com/qian-lou/hostdns-desktop/releases" target="_blank" rel="noopener noreferrer">Releases</a></li>
+              <li><a href="https://github.com/qian-lou/hostdns-desktop/issues" target="_blank" rel="noopener noreferrer">Issues</a></li>
+              <li><a href="https://github.com/qian-lou/hostdns-desktop/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.contrib">贡献指南</a></li>
+              <li><a href="https://github.com/qian-lou/hostdns-desktop/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.security">安全策略</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="section-wrap footer-bottom">
+        <span>© 2026 HostDNS Contributors · MIT License</span>
+        <a href="https://github.com/qian-lou/hostdns-desktop" target="_blank" rel="noopener noreferrer">github.com/qian-lou/hostdns-desktop</a>
+      </div>
+    </footer>
+
+    <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>

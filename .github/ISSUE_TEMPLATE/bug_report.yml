@@ -1,0 +1,85 @@
+name: Bug Report / 缺陷报告
+description: Report a bug or unexpected behavior in HostDNS / 报告 HostDNS 的缺陷或异常行为
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! For security vulnerabilities, please follow [SECURITY.md](https://github.com/qian-lou/hostdns-desktop/blob/main/SECURITY.md) instead.
+        感谢反馈问题！如涉及安全漏洞，请勿在此提交，请参阅 [SECURITY.md](https://github.com/qian-lou/hostdns-desktop/blob/main/SECURITY.md)。
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System / 操作系统
+      options:
+        - macOS (Apple Silicon / arm64)
+        - macOS (Intel / x86_64)
+        - Windows 11 / 10 (x86_64)
+        - Linux
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: HostDNS Version / 版本号
+      placeholder: e.g. 0.1.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: service-mode
+    attributes:
+      label: DNS Service Mode / 服务模式
+      options:
+        - Privileged System Service (port 53) / 系统服务（53 端口）
+        - Unprivileged Sidecar (high port) / 非特权高位端口
+        - UI-only dev mode (mock data) / 仅界面预览模式
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened? / 问题描述
+      description: Clearly describe the bug / 请清晰描述遇到的问题
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce / 复现步骤
+      placeholder: |
+        1. Open HostDNS and switch environment to '...'
+        2. Enable '...'
+        3. Query '...' from phone/computer
+        4. Observe error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior / 预期行为
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or Diagnostics / 解析日志或诊断信息
+      description: Remove any sensitive tokens, internal hostnames, or private IPs before pasting. / 粘贴前请脱敏访问令牌与内网敏感信息。
+      render: text
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist / 提交前确认
+      options:
+        - label: I searched existing issues and this is not a duplicate. / 已检索现有 Issue，非重复提交。
+          required: true
+        - label: I confirmed this does not contain sensitive tokens or private corporate credentials. / 已确认不包含敏感令牌或企业私密凭据。
+          required: true

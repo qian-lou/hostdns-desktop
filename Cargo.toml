@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/hostdns-common",
+    "crates/hostdns-core",
+    "src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Desktop local DNS and Hosts manager built with Rust, Tokio, Tauri v2, and React 19"
+repository = "https://github.com/qian-lou/hostdns-desktop"
+homepage = "https://qian-lou.github.io/hostdns-desktop/"
+readme = "README.md"
+keywords = ["dns", "hosts", "developer-tools", "tauri", "networking"]
+categories = ["command-line-utilities", "development-tools", "network-programming"]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

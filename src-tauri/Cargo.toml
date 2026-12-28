@@ -1,0 +1,28 @@
+[package]
+name = "hostdns-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Unprivileged Tauri v2 desktop shell for HostDNS"
+
+[lib]
+name = "hostdns_gui_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "hostdns-gui"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "=2.7.6", features = [] }
+
+[dependencies]
+hostdns-common = { path = "../crates/hostdns-common" }
+tauri = { version = "=2.12.7", features = ["tray-icon", "image-png"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+dirs = "6"
+tracing = "0.1"

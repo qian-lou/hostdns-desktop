@@ -1,0 +1,287 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The main window uses an overlay title bar on macOS; see main.tsx. */
+@custom-variant overlay-titlebar (&:where([data-titlebar="overlay"], [data-titlebar="overlay"] *));
+
+/*
+ * Warm paper neutrals and ink text carry the interface. Chosen options are ink
+ * too, a switch that is on is green, and clay is left for text selection and the active divider.
+ * 以暖色纸感中性色和墨色文字为主。选中的选项也使用墨色，打开的开关使用绿色，陶土色只用于文字选区和悬停或拖动中的分隔条。
+ */
+:root {
+  color-scheme: light;
+  --background: #faf9f5;
+  --foreground: #1a1918;
+  --sidebar: #f3f1ea;
+  --card: #fffefb;
+  --card-foreground: var(--foreground);
+  --popover: #fffefb;
+  --popover-foreground: var(--foreground);
+  --muted: #efece3;
+  --muted-foreground: #696760;
+  --border: rgb(31 30 29 / 11%);
+  --input: rgb(31 30 29 / 20%);
+  --primary: #262523;
+  --primary-foreground: #faf9f5;
+  /* Chosen options. / 选中的选项。 */
+  --control: #262523;
+  --control-foreground: #faf9f5;
+  --switch-on: #5f7a3c;
+  --secondary: #e8e5db;
+  --secondary-foreground: #33312e;
+  --brand: #c4623f;
+  --brand-foreground: #ffffff;
+  --destructive: #a8322f;
+  --destructive-foreground: #ffffff;
+  --accent: rgb(60 52 38 / 7%);
+  --accent-foreground: var(--foreground);
+  --ring: #3f77ab;
+  --success: #566b38;
+  --info: #35689a;
+  --warning: #855a12;
+  --radius: 0.625rem;
+  /* The system interface fonts: SF Pro and PingFang on macOS, Segoe UI and YaHei on Windows.
+     系统界面字体：macOS 为 SF Pro 与苹方，Windows 为 Segoe UI 与微软雅黑。 */
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei",
+    "Helvetica Neue", Arial, "Noto Sans CJK SC", sans-serif;
+  /* Defined here because `@theme inline` does not emit variables for the editor to use. */
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC",
+    "Microsoft YaHei", monospace;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #181817;
+  --foreground: #e9e7df;
+  --sidebar: #121211;
+  --card: #1f1e1d;
+  --card-foreground: var(--foreground);
+  --popover: #242321;
+  --popover-foreground: var(--foreground);
+  --muted: #262523;
+  --muted-foreground: #a09d94;
+  --border: rgb(236 230 214 / 10%);
+  --input: rgb(236 230 214 / 18%);
+  /* Raised greys: no light-filled controls on the dark theme. / 深色模式不使用浅色填充的控件。 */
+  --primary: #474540;
+  --primary-foreground: #f3f1ea;
+  --control: #716e66;
+  --control-foreground: #f3f1ea;
+  --switch-on: #6b8549;
+  --secondary: #32312d;
+  --secondary-foreground: #e4e1d7;
+  --brand: #cf6c4c;
+  --brand-foreground: #ffffff;
+  --destructive: #ee8a80;
+  --destructive-foreground: #2a1210;
+  --accent: rgb(236 230 214 / 8%);
+  --accent-foreground: var(--foreground);
+  --ring: #7fadd8;
+  --success: #a3b881;
+  --info: #8db8df;
+  --warning: #dbb062;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-switch-on: var(--switch-on);
+  --color-control: var(--control);
+  --color-control-foreground: var(--control-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-ring: var(--ring);
+  --color-warning: var(--warning);
+  --color-sidebar: var(--sidebar);
+  --color-success: var(--success);
+  --color-info: var(--info);
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --shadow-pop: 0 0 0 1px var(--border), 0 8px 24px -6px rgb(31 26 18 / 20%), 0 2px 6px -2px rgb(31 26 18 / 10%);
+  --animate-pop: pop 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade: fade 140ms ease-out;
+  --animate-accordion-down: accordion-down 160ms ease-out;
+  --animate-accordion-up: accordion-up 160ms ease-out;
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --font-mono: var(--mono);
+  --font-sans: var(--sans);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--sans);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    overflow: hidden;
+    /* Interface text is not content; inputs, editor and logs opt back in. */
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 28%, transparent);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+input,
+textarea,
+.cm-editor,
+.selectable {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Scrollbars inside the code editor and text areas; other areas use ScrollArea. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* CodeMirror hosts editor decorations */
+.cm-hosts-comment {
+  color: var(--muted-foreground);
+}
+
+.cm-hosts-directive {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.cm-hosts-ip {
+  color: var(--info);
+}
+
+.cm-hosts-ip-invalid {
+  color: var(--destructive);
+  text-decoration: wavy underline;
+}
+
+.cm-hosts-wildcard {
+  color: #a84f2e;
+}
+
+.dark .cm-hosts-wildcard {
+  color: #e39274;
+}
+
+.cm-hosts-cname {
+  color: var(--success);
+}
+
+.cm-hosts-error-line {
+  background: color-mix(in oklab, var(--destructive) 11%, transparent);
+}
+
+.cm-hosts-conflict-line {
+  background: color-mix(in oklab, var(--warning) 12%, transparent);
+}
+
+.cm-hosts-inline-warning {
+  display: inline-block;
+  margin-left: 1.25rem;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.cm-hosts-inline-error {
+  color: var(--destructive);
+  background: color-mix(in oklab, var(--destructive) 12%, transparent);
+}
+
+.cm-hosts-inline-conflict {
+  color: var(--warning);
+  background: color-mix(in oklab, var(--warning) 18%, transparent);
+}

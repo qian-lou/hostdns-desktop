@@ -1,0 +1,38 @@
+name: Feature Request / 功能建议
+description: Propose a new feature or improvement / 提交新功能或体验改进建议
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement / 背景与痛点
+      description: What problem are you trying to solve? / 你希望解决什么问题？
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / 期望方案
+      description: Describe how you would like this feature to work. / 请描述你期望的交互或实现方案。
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered / 替代方案
+      description: Any workarounds or alternatives you have tried?
+
+  - type: checkboxes
+    id: area
+    attributes:
+      label: Affected Areas / 涉及模块
+      options:
+        - label: DNS core engine (`hostdns-core`)
+        - label: Shared config / team directives (`hostdns-common`)
+        - label: Desktop shell / tray / IPC (`src-tauri`)
+        - label: Desktop UI (`src`)
+        - label: Privileged service scripts (`scripts`)
+        - label: Docs or website (`docs` / `website`)

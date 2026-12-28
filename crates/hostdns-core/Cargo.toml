@@ -1,0 +1,48 @@
+[package]
+name = "hostdns-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Privileged DNS core daemon with lock-free rule matching and Split DNS forwarding"
+
+[lib]
+name = "hostdns_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "hostdns-core"
+path = "src/main.rs"
+
+[dependencies]
+hostdns-common = { path = "../hostdns-common" }
+arc-swap = "1"
+axum = "0.8"
+clap = { version = "4", features = ["derive", "env"] }
+compact_str = "0.8"
+dirs = "6"
+futures-util = "0.3"
+hickory-proto = "0.24.4"
+if-addrs = "0.13"
+libc = "0.2"
+rand = "0.8"
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+smallvec = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_System_Services",
+] }
+
+[dev-dependencies]
+tempfile = "3"

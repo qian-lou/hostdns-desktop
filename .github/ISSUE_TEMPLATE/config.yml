@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Official Website / 官方网站
+    url: https://qian-lou.github.io/hostdns-desktop/
+    about: Explore features, interactive simulator, and quick-start guide. / 查看特性介绍、交互模拟器与快速上手。
+  - name: Architecture Docs / 技术架构文档
+    url: https://github.com/qian-lou/hostdns-desktop/blob/main/docs/architecture.md
+    about: Read about the dual-process design, rule engine, and security boundaries. / 了解双进程架构、规则引擎与安全边界。
+  - name: Report a Security Vulnerability / 上报安全漏洞
+    url: https://github.com/qian-lou/hostdns-desktop/security/advisories/new
+    about: Privately report security vulnerabilities (do NOT open public issues). / 私密提交安全漏洞，请勿公开披露。
