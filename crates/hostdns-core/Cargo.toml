@@ -24,7 +24,7 @@ compact_str = "0.8"
 dirs = "6"
 futures-util = "0.3"
 hickory-proto = "0.24.4"
-if-addrs = "0.13"
+if-addrs = "0.16"
 libc = "0.2"
 rand = "0.8"
 reqwest = { version = "0.13", default-features = false, features = ["native-tls", "stream"] }
