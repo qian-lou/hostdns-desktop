@@ -179,8 +179,8 @@ Windows 请在管理员 PowerShell 中运行 `scripts/install-service.ps1`。用
 ## 发布
 
 1. 把 `Cargo.toml`、`package.json` 和 `src-tauri/tauri.conf.json` 中的版本号改为同一个新版本。
-2. 推送对应的标签，例如 `v0.2.0`。
-3. [release.yml](.github/workflows/release.yml) 会构建 macOS（Apple 芯片与 Intel）和 Windows 安装包，并创建草稿版本，确认后手动发布。
+2. 推送对应的标签，例如 `v1.0.0`。
+3. [release.yml](.github/workflows/release.yml) 会构建 macOS（Apple 芯片与 Intel）和 Windows 安装包，生成 `SHA256SUMS.txt`，并自动发布正式 GitHub Release（含 `-` 的标签如 `v1.1.0-rc.1` 会自动标记为预发布版本）。
 
 在仓库的 Actions secrets 中配置以下内容后，安装包会自动签名；未配置时安装包没有正式签名，系统会拦截首次打开：
 

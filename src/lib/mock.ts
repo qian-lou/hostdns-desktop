@@ -466,7 +466,7 @@ class MockBackend implements Bridge {
 
   private snapshot(): StateSnapshot {
     return {
-      coreVersion: '0.1.0',
+      coreVersion: '1.0.0',
       ipcVersion: '2',
       config: clone(this.config),
       service: clone(this.service),
@@ -887,7 +887,7 @@ class MockBackend implements Bridge {
     return {
       installed: this.serviceInstalled,
       canInstall: true,
-      appVersion: '0.1.0',
+      appVersion: '1.0.0',
       ipcVersion: '2',
     };
   }

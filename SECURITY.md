@@ -4,8 +4,8 @@
 
 | Version | Supported |
 | --- | --- |
-| `0.1.x` | :white_check_mark: |
-| `< 0.1.0` | :x: |
+| `1.0.x` | :white_check_mark: |
+| `< 1.0.0` | :x: |
 
 We recommend always running the latest released version and keeping the privileged `hostdns-core` system service updated to match the desktop app version.
 

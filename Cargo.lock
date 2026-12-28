@@ -1540,7 +1540,7 @@ dependencies = [
 
 [[package]]
 name = "hostdns-common"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -1548,7 +1548,7 @@ dependencies = [
 
 [[package]]
 name = "hostdns-core"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "arc-swap",
  "axum",
@@ -1575,7 +1575,7 @@ dependencies = [
 
 [[package]]
 name = "hostdns-gui"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "dirs 6.0.0",
  "hostdns-common",

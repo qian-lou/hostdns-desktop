@@ -191,8 +191,8 @@ Unmatched domains go to corporate DNS first and fall back to public DNS only whe
 ## Releases & Code Signing
 
 1. Bump the version consistently across `Cargo.toml`, `package.json`, and `src-tauri/tauri.conf.json`.
-2. Push a matching Git tag (e.g., `v0.2.0`).
-3. [release.yml](.github/workflows/release.yml) builds macOS (Apple Silicon & Intel) and Windows installers, generates `SHA256SUMS.txt`, and creates a draft GitHub Release for manual review.
+2. Push a matching Git tag (e.g., `v1.0.0`).
+3. [release.yml](.github/workflows/release.yml) builds macOS (Apple Silicon & Intel) and Windows installers, generates `SHA256SUMS.txt`, and automatically publishes the GitHub Release (tags containing `-`, such as `v1.1.0-rc.1`, are marked as prereleases).
 
 Configure these Actions secrets to enable automatic signing (unsigned builds trigger OS Gatekeeper/SmartScreen warnings):
 

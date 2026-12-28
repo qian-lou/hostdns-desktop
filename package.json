@@ -1,7 +1,7 @@
 {
   "name": "hostdns-desktop",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Desktop local DNS and Hosts manager built with Rust, Tauri v2, and React 19",
   "license": "MIT",
   "homepage": "https://qian-lou.github.io/hostdns-desktop/",
